@@ -1,9 +1,12 @@
 # *Humacchina* 
 ## Bitácora de una deriva creativa sobre las relaciones entre cuerpo-máquina-ciudad mediadas por prácticas experimentales e investigaciones sobre tecnologías, recorrido, e improntas filiales para sobrevivir y resistir en tiempos del hoy.
 
-### Lineamientos de Investigación I: Antecedentes de ruta (./Path)
+### Lineamientos de Investigación 
+#### I: Antecedentes de ruta. (./Path)
+#### II: Recorrido Urbano.
 
-### Lineamientos de Investigación II: Recorrido Urbano
+<details markdown="1">
+<summary>Ver código: index.html</summary>
 
 
 ##### Anotaciones devenires de una deriva en la creación artística como investigación.
