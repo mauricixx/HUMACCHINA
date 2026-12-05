@@ -5,10 +5,6 @@
 #### I: Antecedentes de ruta. (./Path)
 #### II: Recorrido Urbano.
 
-<details markdown="1">
-<summary>Ver código: index.html</summary>
-
-
 ##### Anotaciones devenires de una deriva en la creación artística como investigación.
 La contraparte de «Anotaciones devenires de una deriva en la creación artística como investigación» podría formularse como «La investigación como práctica artística». Esta perspectiva propone que el pensamiento filosófico, conceptual y crítico no permanezca confinado a su elaboración intelectual o discursiva, sino que se aventure a materializarse mediante operaciones estéticas, experiencias sensibles y acciones situadas. Se trata de desplazar el pensamiento hacia el plano físico, haciendo del cuerpo, los materiales, los procedimientos y la experimentación espacios activos de reflexión y producción de conocimiento. Así, la práctica artística no funciona como una mera ilustración de ideas previamente concebidas, sino como un modo de pensar, poner a prueba y producir pensamiento desde la experiencia.
 
