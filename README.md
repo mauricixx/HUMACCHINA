@@ -3,6 +3,9 @@
 
 ### Lineamientos de Investigación 
 #### I: Antecedentes de ruta. (./Path)
+
+<img src="https://archive.org/download/Laciudadunamaquinaviva/Laciudadunamaquinaviva.jpg" width="auto" height="auto" />
+
 #### II: Recorrido Urbano.
 
 ##### Anotaciones devenires de una deriva en la creación artística como investigación.
