@@ -3,8 +3,6 @@
 
 ### Lineamientos de Investigación I: Antecedentes de ruta (./Path)
 
-<summary>Ver código: index.html</summary>
-
 ### Lineamientos de Investigación II: Recorrido Urbano
 
 
