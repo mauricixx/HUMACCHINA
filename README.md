@@ -1,10 +1,14 @@
-# *Humacchina* 
+
 ## Bitácora de una deriva creativa sobre las relaciones entre cuerpo-máquina-ciudad mediadas por prácticas experimentales e investigaciones sobre tecnologías, recorrido, e improntas filiales para sobrevivir y resistir en tiempos del hoy.
 
 ### Lineamientos de Investigación 
 #### I: Antecedentes de ruta. (./Path)
 
-<img src="https://archive.org/download/Laciudadunamaquinaviva/Laciudadunamaquinaviva.jpg" width="auto" height="auto" />
+
+
+<a href="[ver imagen](https://archive.org/details/laciudadunamaquinaviva_20261210)">
+  <img src="https://dn710500.ca.archive.org/0/items/laciudadunamaquinaviva-peq/Laciudadunamaquinaviva_peq.jpg" width="auto" height="auto" />
+</a>
 
 #### II: Recorrido Urbano.
 
