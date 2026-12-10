@@ -6,7 +6,7 @@
 
 
 
-<a href="[ver imagen](https://archive.org/details/laciudadunamaquinaviva_20261210)">
+<a href="https://archive.org/details/laciudadunamaquinaviva_20261210">
   <img src="https://dn710500.ca.archive.org/0/items/laciudadunamaquinaviva-peq/Laciudadunamaquinaviva_peq.jpg" width="auto" height="auto" />
 </a>
 
