@@ -39,7 +39,7 @@ pip3 install numpy matplotlib
 Edita la variable `RUTA` al inicio del script, entre comillas y **sin barras invertidas**:
 
 ```python
-RUTA = "/Users/x_x/Documents/DOC/año 1/2do_Semestre/Taller II/sonificacion/Records.json"
+RUTA = "/Users/ruta/donde/se/encuentra/el_archivo/Records.json"
 ```
 
 O pásala al ejecutar (tiene prioridad sobre `RUTA`):
