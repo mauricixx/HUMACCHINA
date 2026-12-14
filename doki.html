@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Red de conceptos · Humacchina · Investigación-creación</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background-color: white;
+    }
+    #info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(255,255,255,0.9);
+      padding: 12px 20px;
+      border-radius: 40px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      border: 1px solid #eaeef2;
+      pointer-events: none;
+      color: #1e293b;
+      font-weight: 450;
+      letter-spacing: -0.2px;
+      backdrop-filter: blur(4px);
+      z-index: 10;
+    }
+    #info h1 {
+      font-size: 1.1rem;
+      margin: 0;
+      font-weight: 500;
+      color: #0f172a;
+    }
+    #info p {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+    #leyenda {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(255,255,255,0.85);
+      padding: 12px 18px;
+      border-radius: 30px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.75rem;
+      color: #334155;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      gap: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+    }
+    .leyenda-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .punto {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3b82f6;
+    }
+    .linea {
+      width: 20px;
+      height: 2px;
+      background: #94a3b8;
+      border-radius: 2px;
+    }
+    #controles {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.85);
+      padding: 8px 12px;
+      border-radius: 30px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.7rem;
+      color: #475569;
+      backdrop-filter: blur(4px);
+      z-index: 10;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <h1>Humacchina · ciudad-máquina · impronta filial</h1>
+    <p>Red de conceptos · investigación-creación · tamaño = densidad de contenido</p>
+  </div>
+  <div id="leyenda">
+    <div class="leyenda-item"><span class="punto" style="background:#3b82f6;"></span> Nodo conceptual</div>
+    <div class="leyenda-item"><span class="linea"></span> Cable relacional</div>
+  </div>
+  <div id="controles">arrastrar · rueda para zoom</div>
+
+  <!-- Three.js y OrbitControls desde CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ------------------------------------------------------------
+    // 1. Configuración de la escena
+    // ------------------------------------------------------------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff); // fondo blanco
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(12, 8, 18);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = false; // no necesitamos sombras
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // Controles de órbita
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.8;
+    controls.enableZoom = true;
+    controls.enablePan = true;
+    controls.target.set(0, 0, 0);
+    controls.maxPolarAngle = Math.PI / 2;
+
+    // ------------------------------------------------------------
+    // 2. Iluminación suave
+    // ------------------------------------------------------------
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+    
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+    
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.6);
+    fillLight.position.set(-5, 0, 10);
+    scene.add(fillLight);
+
+    // Añadir una luz puntual para resaltar los nodos
+    const pointLight = new THREE.PointLight(0xffffff, 0.5);
+    pointLight.position.set(0, 10, 5);
+    scene.add(pointLight);
+
+    // ------------------------------------------------------------
+    // 3. Definición de nodos y sus conexiones
+    //    Se estructura según los documentos proporcionados.
+    //    Cada nodo tiene: id, label, grupo, densidad (para tamaño),
+    //    y una lista de vecinos (cables).
+    //    Los conceptos se agrupan temáticamente.
+    // ------------------------------------------------------------
+    
+    // Definimos nodos con su densidad (1 a 5) y grupo
+    const nodos = [
+      // Grupo: Ciudad-máquina y subjetivación
+      { id: 'ciudad-maquina', label: 'Ciudad-máquina', grupo: 'Ciudad y subjetivación', densidad: 5 },
+      { id: 'subjetivacion', label: 'Subjetivación', grupo: 'Ciudad y subjetivación', densidad: 4 },
+      { id: 'infraestructuras', label: 'Infraestructuras y dispositivos', grupo: 'Ciudad y subjetivación', densidad: 3 },
+      { id: 'ritmos-urbanos', label: 'Ritmos urbanos', grupo: 'Ciudad y subjetivación', densidad: 4 },
+      { id: 'flujos', label: 'Flujos y circulación', grupo: 'Ciudad y subjetivación', densidad: 3 },
+      { id: 'fricciones', label: 'Fricciones y usos imprevistos', grupo: 'Ciudad y subjetivación', densidad: 2 },
+      { id: 'cuerpo-sujeto', label: 'Cuerpo y subjetividad', grupo: 'Ciudad y subjetivación', densidad: 4 },
+
+      // Grupo: Recorrido y práctica artística
+      { id: 'recorrido-urbano', label: 'Recorrido urbano', grupo: 'Recorrido y práctica', densidad: 5 },
+      { id: 'caminar', label: 'Caminar como práctica', grupo: 'Recorrido y práctica', densidad: 5 },
+      { id: 'deriva', label: 'Deriva situacionista', grupo: 'Recorrido y práctica', densidad: 3 },
+      { id: 'flaneur', label: 'Flâneur / exploración', grupo: 'Recorrido y práctica', densidad: 2 },
+      { id: 'caminar-ver-aparecer', label: 'Caminar para ver aparecer', grupo: 'Recorrido y práctica', densidad: 2 },
+      { id: 'cuerpo-perceptivo', label: 'Cuerpo perceptivo', grupo: 'Recorrido y práctica', densidad: 4 },
+      { id: 'registro', label: 'Registro y archivo', grupo: 'Recorrido y práctica', densidad: 4 },
+      { id: 'cartografia', label: 'Cartografía sensible', grupo: 'Recorrido y práctica', densidad: 3 },
+
+      // Grupo: Impronta filial y convivencia
+      { id: 'impronta-filial', label: 'Impronta filial', grupo: 'Impronta y convivencia', densidad: 5 },
+      { id: 'convivencia', label: 'Convivencia interespecie', grupo: 'Impronta y convivencia', densidad: 4 },
+      { id: 'subjetividad-relacional', label: 'Subjetividad relacional', grupo: 'Impronta y convivencia', densidad: 4 },
+      { id: 'percepcion-transformada', label: 'Percepción transformada', grupo: 'Impronta y convivencia', densidad: 3 },
+      { id: 'memoria-afectiva', label: 'Memoria afectiva', grupo: 'Impronta y convivencia', densidad: 3 },
+      { id: 'ritmos-compartidos', label: 'Ritmos compartidos', grupo: 'Impronta y convivencia', densidad: 3 },
+
+      // Grupo: Oralidad y sonido
+      { id: 'oralidad', label: 'Oralidad', grupo: 'Oralidad y sonido', densidad: 4 },
+      { id: 'voz', label: 'Voz', grupo: 'Oralidad y sonido', densidad: 3 },
+      { id: 'sonido-experimental', label: 'Sonido experimental', grupo: 'Oralidad y sonido', densidad: 5 },
+      { id: 'composicion', label: 'Composición sonora', grupo: 'Oralidad y sonido', densidad: 4 },
+      { id: 'poetizar-polis', label: 'Poetizar el ritmo de la polis', grupo: 'Oralidad y sonido', densidad: 5 },
+      { id: 'escucha', label: 'Escucha profunda', grupo: 'Oralidad y sonido', densidad: 3 },
+      { id: 'paisaje-sonoro', label: 'Paisaje sonoro', grupo: 'Oralidad y sonido', densidad: 3 },
+      { id: 'frisson', label: 'Frisson musical', grupo: 'Oralidad y sonido', densidad: 2 },
+      { id: 'resonancia-afectiva', label: 'Resonancia afectiva', grupo: 'Oralidad y sonido', densidad: 3 },
+      { id: 'humores', label: 'Teoría de los humores', grupo: 'Oralidad y sonido', densidad: 2 },
+
+      // Grupo: Metodología y creación
+      { id: 'investigacion-creacion', label: 'Investigación-creación', grupo: 'Metodología', densidad: 5 },
+      { id: 'practica-como-metodo', label: 'Práctica como método', grupo: 'Metodología', densidad: 4 },
+      { id: 'iteracion', label: 'Ciclos iterativos', grupo: 'Metodología', densidad: 3 },
+      { id: 'herramientas-digitales', label: 'Herramientas digitales', grupo: 'Metodología', densidad: 3 },
+      { id: 'ia-interpretacion', label: 'Interpretación algorítmica / IA', grupo: 'Metodología', densidad: 3 },
+      { id: 'montaje', label: 'Montaje y archivo', grupo: 'Metodología', densidad: 3 },
+      { id: 'pregunta-doctoral', label: 'Pregunta doctoral', grupo: 'Metodología', densidad: 5 }
+    ];
+
+    // Conexiones (cables) entre nodos (pares no dirigidos)
+    const conexiones = [
+      // Ciudad-máquina
+      ['ciudad-maquina', 'subjetivacion'],
+      ['ciudad-maquina', 'infraestructuras'],
+      ['ciudad-maquina', 'ritmos-urbanos'],
+      ['ciudad-maquina', 'flujos'],
+      ['ciudad-maquina', 'fricciones'],
+      ['ciudad-maquina', 'cuerpo-sujeto'],
+      ['subjetivacion', 'cuerpo-sujeto'],
+      ['subjetivacion', 'impronta-filial'],
+      ['subjetivacion', 'percepcion-transformada'],
+      ['infraestructuras', 'ritmos-urbanos'],
+      ['ritmos-urbanos', 'cuerpo-perceptivo'],
+      ['ritmos-urbanos', 'ritmos-compartidos'],
+      ['flujos', 'recorrido-urbano'],
+      
+      // Recorrido y práctica
+      ['recorrido-urbano', 'caminar'],
+      ['recorrido-urbano', 'deriva'],
+      ['recorrido-urbano', 'flaneur'],
+      ['recorrido-urbano', 'cuerpo-perceptivo'],
+      ['caminar', 'caminar-ver-aparecer'],
+      ['caminar', 'deriva'],
+      ['caminar', 'registro'],
+      ['caminar', 'cartografia'],
+      ['caminar', 'cuerpo-perceptivo'],
+      ['deriva', 'flaneur'],
+      ['cuerpo-perceptivo', 'cuerpo-sujeto'],
+      ['cuerpo-perceptivo', 'oralidad'],
+      ['registro', 'cartografia'],
+      ['registro', 'montaje'],
+      ['cartografia', 'montaje'],
+      
+      // Impronta filial
+      ['impronta-filial', 'convivencia'],
+      ['impronta-filial', 'subjetividad-relacional'],
+      ['impronta-filial', 'percepcion-transformada'],
+      ['impronta-filial', 'memoria-afectiva'],
+      ['impronta-filial', 'ritmos-compartidos'],
+      ['convivencia', 'percepcion-transformada'],
+      ['subjetividad-relacional', 'cuerpo-sujeto'],
+      ['ritmos-compartidos', 'ritmos-urbanos'],
+      ['memoria-afectiva', 'oralidad'],
+      
+      // Oralidad y sonido
+      ['oralidad', 'voz'],
+      ['oralidad', 'sonido-experimental'],
+      ['oralidad', 'poetizar-polis'],
+      ['oralidad', 'escucha'],
+      ['sonido-experimental', 'composicion'],
+      ['sonido-experimental', 'paisaje-sonoro'],
+      ['composicion', 'poetizar-polis'],
+      ['composicion', 'montaje'],
+      ['poetizar-polis', 'ciudad-maquina'],
+      ['poetizar-polis', 'escucha'],
+      ['escucha', 'paisaje-sonoro'],
+      ['frisson', 'resonancia-afectiva'],
+      ['resonancia-afectiva', 'sonido-experimental'],
+      ['humores', 'resonancia-afectiva'],
+      
+      // Metodología
+      ['investigacion-creacion', 'practica-como-metodo'],
+      ['investigacion-creacion', 'iteracion'],
+      ['investigacion-creacion', 'pregunta-doctoral'],
+      ['investigacion-creacion', 'herramientas-digitales'],
+      ['practica-como-metodo', 'caminar'],
+      ['practica-como-metodo', 'recorrido-urbano'],
+      ['iteracion', 'pregunta-doctoral'],
+      ['herramientas-digitales', 'ia-interpretacion'],
+      ['ia-interpretacion', 'montaje'],
+      ['pregunta-doctoral', 'caminar-ver-aparecer'],
+      
+      // Conexiones cruzadas significativas
+      ['impronta-filial', 'recorrido-urbano'],
+      ['convivencia', 'ciudad-maquina'],
+      ['oralidad', 'ciudad-maquina'],
+      ['poetizar-polis', 'oralidad'],
+      ['cuerpo-sujeto', 'impronta-filial'],
+      ['percepcion-transformada', 'cuerpo-perceptivo']
+    ];
+
+    // Asignamos colores por grupo (tonos suaves y profesionales)
+    const coloresGrupo = {
+      'Ciudad y subjetivación': 0x3b82f6, // azul
+      'Recorrido y práctica': 0x10b981,    // verde
+      'Impronta y convivencia': 0x8b5cf6,  // violeta
+      'Oralidad y sonido': 0xf59e0b,       // ámbar
+      'Metodología': 0xef4444              // rojo suave
+    };
+
+    // Mapeo de densidad a radio (tamaño del nodo)
+    function densidadARadio(densidad) {
+      return 0.35 + densidad * 0.12; // 0.35 a 0.95 aprox
+    }
+
+    // ------------------------------------------------------------
+    // 4. Crear geometrías y materiales para nodos
+    // ------------------------------------------------------------
+    const nodosMap = new Map(); // id -> { mesh, pos, radio, grupo, label }
+    const groupNodes = new THREE.Group();
+    scene.add(groupNodes);
+
+    // Distribuir nodos en el espacio usando una esfera con ruido
+    // para evitar superposiciones y dar una apariencia orgánica.
+    // Usamos una distribución esférica con radios variados.
+    const numNodos = nodos.length;
+    
+    // Generar posiciones base en una esfera con distribución de Fibonacci
+    // para una cobertura uniforme, luego añadimos un poco de aleatoriedad
+    // y ajustamos según el grupo para mantener cierta proximidad temática.
+    // Pero para simplificar y mantener una red legible, usaremos una
+    // disposición en espiral esférica con radio variable.
+    
+    // Vamos a crear posiciones más controladas agrupando por grupo
+    // para que los nodos del mismo grupo estén más cerca.
+    // Definimos centros por grupo.
+    const centrosGrupo = {
+      'Ciudad y subjetivación': new THREE.Vector3(-4, 2, 3),
+      'Recorrido y práctica': new THREE.Vector3(4, -1, 4),
+      'Impronta y convivencia': new THREE.Vector3(-2, -3, -4),
+      'Oralidad y sonido': new THREE.Vector3(5, 3, -3),
+      'Metodología': new THREE.Vector3(0, -5, -2)
+    };
+    
+    // Radio de dispersión por grupo
+    const dispersionGrupo = 3.5;
+
+    // Asignar posiciones
+    nodos.forEach((nodo, idx) => {
+      const centro = centrosGrupo[nodo.grupo] || new THREE.Vector3(0,0,0);
+      // dirección aleatoria
+      const dir = new THREE.Vector3(
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 1
+      ).normalize();
+      // distancia variable
+      const dist = dispersionGrupo * (0.6 + Math.random() * 0.8);
+      const pos = centro.clone().add(dir.multiplyScalar(dist));
+      
+      // Añadir un poco de ruido extra para evitar simetría perfecta
+      pos.x += (Math.random() - 0.5) * 1.5;
+      pos.y += (Math.random() - 0.5) * 1.5;
+      pos.z += (Math.random() - 0.5) * 1.5;
+      
+      const radio = densidadARadio(nodo.densidad);
+      const color = coloresGrupo[nodo.grupo] || 0x3b82f6;
+      
+      // Material con transparencia y brillo
+      const material = new THREE.MeshStandardMaterial({
+        color: color,
+        roughness: 0.25,
+        metalness: 0.1,
+        emissive: new THREE.Color(color).multiplyScalar(0.2),
+        transparent: true,
+        opacity: 0.95
+      });
+      
+      const geometry = new THREE.SphereGeometry(radio, 32, 32);
+      const sphere = new THREE.Mesh(geometry, material);
+      sphere.position.copy(pos);
+      
+      // Añadir un pequeño halo (opcional) - omitido para claridad
+      
+      groupNodes.add(sphere);
+      
+      // Guardar información
+      nodosMap.set(nodo.id, {
+        mesh: sphere,
+        pos: pos,
+        radio: radio,
+        grupo: nodo.grupo,
+        label: nodo.label,
+        densidad: nodo.densidad
+      });
+    });
+
+    // ------------------------------------------------------------
+    // 5. Crear cables (líneas) entre nodos
+    // ------------------------------------------------------------
+    const groupCables = new THREE.Group();
+    scene.add(groupCables);
+    
+    // Material para las líneas
+    const materialCable = new THREE.LineBasicMaterial({ color: 0xa0afbe });
+    
+    conexiones.forEach(([idA, idB]) => {
+      const nodoA = nodosMap.get(idA);
+      const nodoB = nodosMap.get(idB);
+      if (!nodoA || !nodoB) return;
+      
+      // Crear una curva ligeramente arqueada para que no sean líneas rectas
+      // Usamos QuadraticBezierCurve3 con un punto de control desplazado.
+      const puntoMedio = new THREE.Vector3().addVectors(nodoA.pos, nodoB.pos).multiplyScalar(0.5);
+      // Desplazar el punto medio perpendicularmente a la línea para crear arco
+      const dir = new THREE.Vector3().subVectors(nodoB.pos, nodoA.pos).normalize();
+      // Elegir un vector perpendicular arbitrario
+      let perp = new THREE.Vector3(0, 1, 0);
+      if (Math.abs(dir.dot(perp)) > 0.9) perp = new THREE.Vector3(1, 0, 0);
+      const desplazamiento = new THREE.Vector3().crossVectors(dir, perp).normalize().multiplyScalar(0.8);
+      puntoMedio.add(desplazamiento);
+      
+      const curva = new THREE.QuadraticBezierCurve3(
+        nodoA.pos,
+        puntoMedio,
+        nodoB.pos
+      );
+      
+      const puntos = curva.getPoints(20); // 20 segmentos
+      const geometria = new THREE.BufferGeometry().setFromPoints(puntos);
+      const linea = new THREE.Line(geometria, materialCable);
+      
+      groupCables.add(linea);
+    });
+
+    // ------------------------------------------------------------
+    // 6. Añadir etiquetas flotantes (sprites con texto) para los nodos
+    //    Usamos canvas para generar textura de texto.
+    // ------------------------------------------------------------
+    function crearEtiqueta(texto, colorFondo = '#ffffff', colorTexto = '#1e293b') {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      const fontSize = 64;
+      ctx.font = `500 ${fontSize}px 'Inter', 'Segoe UI', system-ui, sans-serif`;
+      
+      // Medir ancho del texto
+      const metrics = ctx.measureText(texto);
+      const anchoTexto = metrics.width;
+      
+      // Configurar canvas con padding
+      const padding = 30;
+      canvas.width = anchoTexto + padding * 2;
+      canvas.height = fontSize * 1.8;
+      
+      // Dibujar fondo redondeado
+      ctx.fillStyle = colorFondo;
+      ctx.shadowColor = 'rgba(0,0,0,0.08)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      
+      // Dibujar rectángulo redondeado
+      const radius = 20;
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(canvas.width - radius, 0);
+      ctx.quadraticCurveTo(canvas.width, 0, canvas.width, radius);
+      ctx.lineTo(canvas.width, canvas.height - radius);
+      ctx.quadraticCurveTo(canvas.width, canvas.height, canvas.width - radius, canvas.height);
+      ctx.lineTo(radius, canvas.height);
+      ctx.quadraticCurveTo(0, canvas.height, 0, canvas.height - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fill();
+      
+      // Dibujar texto
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = colorTexto;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(texto, canvas.width/2, canvas.height/2);
+      
+      const textura = new THREE.CanvasTexture(canvas);
+      textura.minFilter = THREE.LinearFilter;
+      textura.needsUpdate = true;
+      
+      const material = new THREE.SpriteMaterial({ 
+        map: textura,
+        depthTest: false,
+        depthWrite: false,
+        transparent: true
+      });
+      
+      const sprite = new THREE.Sprite(material);
+      
+      // Escalar el sprite para que sea legible pero no enorme
+      const escala = 0.012;
+      sprite.scale.set(canvas.width * escala, canvas.height * escala, 1);
+      
+      return sprite;
+    }
+
+    // Añadir etiquetas a cada nodo, ligeramente por encima
+    nodosMap.forEach((info, id) => {
+      // Determinar color de fondo según grupo (tono muy claro)
+      const colorGrupoHex = coloresGrupo[info.grupo] || 0x3b82f6;
+      const colorClaro = '#' + new THREE.Color(colorGrupoHex).lerp(new THREE.Color(0xffffff), 0.85).getHexString();
+      
+      const sprite = crearEtiqueta(info.label, colorClaro, '#1e293b');
+      sprite.position.copy(info.pos);
+      sprite.position.y += info.radio + 0.45; // flotando sobre el nodo
+      
+      scene.add(sprite);
+      
+      // Guardar referencia por si acaso
+      info.sprite = sprite;
+    });
+
+    // ------------------------------------------------------------
+    // 7. Añadir una suave cuadrícula o planos de referencia?
+    //    No es necesario, pero podemos añadir pequeños puntos
+    //    para dar sensación de espacio. Mejor mantener limpio.
+    // ------------------------------------------------------------
+
+    // ------------------------------------------------------------
+    // 8. Animación
+    // ------------------------------------------------------------
+    let clock = new THREE.Clock();
+
+    function animate() {
+      const delta = clock.getDelta();
+      const elapsedTime = performance.now() * 0.001; // seconds
+      
+      // Rotación automática suave de los controles (ya activada)
+      controls.update();
+      
+      // Podemos hacer que los nodos "floten" ligeramente? 
+      // No es necesario, pero podemos añadir una sutil oscilación a las etiquetas
+      // para que se sienta vivo.
+      nodosMap.forEach((info, id) => {
+        if (info.sprite) {
+          // Pequeña oscilación vertical
+          const offset = Math.sin(elapsedTime * 1.5 + id.length) * 0.05;
+          info.sprite.position.y = info.pos.y + info.radio + 0.45 + offset;
+        }
+      });
+      
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // ------------------------------------------------------------
+    // 9. Redimensionamiento
+    // ------------------------------------------------------------
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // ------------------------------------------------------------
+    // 10. Ajustar la cámara para ver todo
+    // ------------------------------------------------------------
+    // Calcular bounding box de todos los nodos
+    const box = new THREE.Box3();
+    nodosMap.forEach(info => box.expandByPoint(info.pos));
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    
+    // Ajustar controles target al centro
+    controls.target.copy(center);
+    
+    // Ajustar posición de cámara para ver la escena completa
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const distancia = maxDim * 1.8;
+    camera.position.copy(center).add(new THREE.Vector3(distancia * 0.6, distancia * 0.4, distancia * 0.8));
+    camera.lookAt(center);
+    controls.update();
+
+  </script>
+</body>
+</html>
